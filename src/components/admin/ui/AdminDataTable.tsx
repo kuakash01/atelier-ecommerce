@@ -77,23 +77,38 @@ export function AdminDataTable<TData>({
   const table = useReactTable({
     data,
     columns,
-    pageCount: isServerPagination ? serverPagination!.pageCount : undefined,
-    manualPagination: isServerPagination,
+    ...(isServerPagination
+      ? {
+          pageCount: serverPagination!.pageCount,
+          manualPagination: true,
+        }
+      : {}),
     state: {
       sorting,
-      columnFilters: isServerPagination ? [] : columnFilters,
-      globalFilter: isServerPagination ? undefined : (searchKey ? undefined : globalFilter),
-      pagination: isServerPagination
-        ? { pageIndex: serverPagination!.pageIndex, pageSize: serverPagination!.pageSize }
-        : undefined,
+      ...(isServerPagination
+        ? {
+            columnFilters: [],
+            pagination: {
+              pageIndex: serverPagination!.pageIndex,
+              pageSize: serverPagination!.pageSize,
+            },
+          }
+        : {
+            columnFilters,
+            ...(!searchKey ? { globalFilter } : {}),
+          }),
     },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
     getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: isServerPagination ? undefined : getPaginationRowModel(),
-    getSortedRowModel: isServerPagination ? undefined : getSortedRowModel(),
-    getFilteredRowModel: isServerPagination ? undefined : getFilteredRowModel(),
+    ...(isServerPagination
+      ? {}
+      : {
+          getPaginationRowModel: getPaginationRowModel(),
+          getSortedRowModel: getSortedRowModel(),
+          getFilteredRowModel: getFilteredRowModel(),
+        }),
   });
 
   return (
